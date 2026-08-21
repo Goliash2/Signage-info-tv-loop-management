@@ -1,0 +1,32 @@
+# Shipped inside the build output, so a file-copy deployment of dist/ into
+# backend/public/tv/ works on Apache without editing the vhost.
+#
+# Requires "AllowOverride All" (or at least FileInfo Indexes) on the directory.
+# nginx ignores this file - use the /tv/ block in deploy/nginx.conf instead.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /tv/
+
+    # SPA fallback. Without this a reload of /tv/kiosk falls through to the
+    # backend router and the screen goes blank after every kiosk restart.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule . /tv/index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # The shell and the worker must revalidate, or a redeploy is never noticed.
+    <FilesMatch "^(index\.html|sw\.js)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+
+    # Vite fingerprints these filenames, so they can be cached indefinitely.
+    <FilesMatch "\.(js|css|woff2?)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

@@ -1,0 +1,19 @@
+# Nothing in this directory is ever fetched over HTTP.
+#
+# With a correct setup (document root = backend/public) this file is never even
+# consulted. It exists for the case where the document root is pointed higher up
+# by mistake, which would otherwise expose the database credentials.
+
+# Apache 2.4+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+
+# Apache 2.2
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+# NOTE: nginx ignores .htaccess entirely. See deploy/nginx.conf, which denies
+# /conf, /lib and /db explicitly.

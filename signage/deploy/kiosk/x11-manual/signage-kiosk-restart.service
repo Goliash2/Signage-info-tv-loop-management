@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart the signage kiosk browser
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl restart signage-kiosk.service

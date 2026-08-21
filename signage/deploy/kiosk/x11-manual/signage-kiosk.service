@@ -1,0 +1,62 @@
+# systemd unit for the atrium kiosk browser.
+# Install to /etc/systemd/system/signage-kiosk.service on the kiosk machine:
+#   sudo systemctl enable --now signage-kiosk
+#
+# Assumes an auto-logged-in user "kiosk" running an X session.
+
+[Unit]
+Description=Digital Signage Kiosk Browser
+After=graphical.target network-online.target signage-cursor.service
+Wants=network-online.target signage-cursor.service
+
+[Service]
+Type=simple
+User=kiosk
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/kiosk/.Xauthority
+
+# Blank the screensaver and power management so the panel never sleeps.
+ExecStartPre=/usr/bin/xset s off
+ExecStartPre=/usr/bin/xset -dpms
+ExecStartPre=/usr/bin/xset s noblank
+
+# Park the pointer in the bottom-right corner. This runs before Chromium
+# starts, so it cannot trigger any hit-test in the browser - it only keeps the
+# arrow out of the middle of the panel if the cursor service is missing.
+#
+# The actual fix is signage-cursor.service: a CSS cursor is only resolved when
+# the pointer moves, so a pointer nobody has touched keeps the arrow it had
+# before the page loaded, and only an X-level hide reaches that.
+# That service must NOT be an ExecStartPre here - ExecStartPre waits for the
+# command to exit, and unclutter never does.
+ExecStartPre=-/usr/bin/xdotool mousemove 99999 99999
+
+# --disk-cache-size caps Chromium's own cache; the service worker manages the
+# media cache separately.
+ExecStart=/usr/bin/chromium \
+    --kiosk \
+    --noerrdialogs \
+    --disable-infobars \
+    --disable-session-crashed-bubble \
+    --check-for-update-interval=31536000 \
+    --autoplay-policy=no-user-gesture-required \
+    --disk-cache-size=104857600 \
+    --user-data-dir=/home/kiosk/.config/signage-kiosk \
+    --lang=cs \
+    --disable-features=Translate,TranslateUI \
+    --disable-pinch \
+    --overscroll-history-navigation=0 \
+    https://signage.example.org/tv/
+
+# If the browser dies or is killed for memory, bring it straight back. The page
+# also reloads itself nightly, but this covers a hard crash.
+Restart=always
+RestartSec=5
+
+# Hard memory ceiling: if Chromium ever runs away, systemd restarts it instead
+# of letting the machine swap itself to death.
+MemoryMax=1500M
+MemorySwapMax=0
+
+[Install]
+WantedBy=graphical.target

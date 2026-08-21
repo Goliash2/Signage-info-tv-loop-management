@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- translate="no" plus the meta below opt this page out of Chrome's
+     translation prompt. Declaring lang="cs" to a browser whose UI language is
+     English is exactly what triggers the offer, even on a page with no text. -->
+<html lang="cs" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Digital Signage</title>
+    <style>
+      /* Applied before the bundle loads, so the pointer never flashes on the
+         panel during startup or a reload. */
+      html, body, * { cursor: none !important; }
+      html, body { margin: 0; background: #000; overflow: hidden; }
+    </style>
+  </head>
+  <body class="notranslate">
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+# ---------------------------------------------------------------------------
+# Secrets & Environment - never commit
+# ---------------------------------------------------------------------------
+# Database credentials, LDAP server address and DN template all live here.
+signage/backend/conf/conf.local.php
+signage/backend/conf/*.local.php
+.env
+.env.*
+!.env.example
+*.env
+*.env.local
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+*.id_rsa
+
+# Deployment configs are templates in this repo. A copy carrying a real
+# hostname, certificate path or SetEnv secret must not come back in.
+signage/deploy/*.local.conf
+signage/deploy/*.local.json
+
+# ---------------------------------------------------------------------------
+# Organisation branding
+# ---------------------------------------------------------------------------
+# Logos and background textures usually belong to an organisation and are not
+# ours to redistribute. Themes reference them; the files stay local.
+signage/backend/public/assets/brand/*
+!signage/backend/public/assets/brand/.gitkeep
+
+# ---------------------------------------------------------------------------
+# Runtime data
+# ---------------------------------------------------------------------------
+# Uploaded media. .htaccess is part of the hardening and must be kept.
+signage/backend/public/uploads/*
+!signage/backend/public/uploads/.htaccess
+
+# The built player is deployed to backend/public/tv/ on the server.
+signage/backend/public/tv/
+
+# ---------------------------------------------------------------------------
+# Build output and tooling
+# ---------------------------------------------------------------------------
+signage/frontend/dist/
+signage/frontend/node_modules/
+node_modules/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------------------------------------------------------------------------
+# Logs, dumps, temp files and editor noise
+# ---------------------------------------------------------------------------
+*.log
+*.sql.gz
+*-dump.sql
+*.sqlite
+*.sqlite3
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+*.tmp
+*.temp
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDEs
+.vscode/
+.idea/
+
+# ---------------------------------------------------------------------------
+# Docker
+# ---------------------------------------------------------------------------
+# Brand images mounted into the container (see brand/.gitkeep).
+brand/*
+!brand/.gitkeep
+

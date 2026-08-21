@@ -1,0 +1,4 @@
+Mounted into the container at /assets/brand/.
+
+Put an organisation logo.svg or page-background.png here when a theme needs
+them. Everything except this file is git-ignored.

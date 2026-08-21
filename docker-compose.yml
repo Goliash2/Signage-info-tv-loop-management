@@ -1,0 +1,75 @@
+# docker compose up -d
+#
+# Copy .env.example to .env first and set the passwords. The player is then at
+# http://localhost:8080/tv/ and the admin at http://localhost:8080/admin/.
+#
+# Before anyone can sign in, create the first account:
+#   docker compose exec app php backend/db/manage-user.php create <username>
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: ${DB_NAME:-signage}
+      MARIADB_USER: ${DB_USER:-signage}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    # Not published: only the app container needs to reach it.
+    expose:
+      - "3306"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SIGNAGE_DB_HOST: db
+      SIGNAGE_DB_NAME: ${DB_NAME:-signage}
+      SIGNAGE_DB_USER: ${DB_USER:-signage}
+      SIGNAGE_DB_PASS: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+
+      # Timezone for stored timestamps and item scheduling. Leaving this at
+      # UTC is what makes a schedule appear to fire at the wrong hour.
+      SIGNAGE_TIMEZONE: ${TIMEZONE:-UTC}
+
+      # Interface. 'en' or 'cs'; theme maps to assets/themes/<name>.css.
+      SIGNAGE_LOCALE: ${LOCALE:-en}
+      SIGNAGE_THEME: ${THEME:-default}
+      SIGNAGE_BRAND_NAME: ${BRAND_NAME:-Signage}
+      SIGNAGE_BRAND_SUBTITLE: ${BRAND_SUBTITLE:-}
+      SIGNAGE_BRAND_LOGO: ${BRAND_LOGO:-}
+      SIGNAGE_OPERATOR: ${OPERATOR:-}
+
+      # Directory authentication. Off unless LDAP_ENABLED=1.
+      SIGNAGE_LDAP_ENABLED: ${LDAP_ENABLED:-0}
+      SIGNAGE_LDAP_HOST: ${LDAP_HOST:-}
+      SIGNAGE_LDAP_DN_TEMPLATE: ${LDAP_DN_TEMPLATE:-}
+
+      # Behind a reverse proxy, list its IP here - otherwise leave it empty or
+      # the login rate limiter can be bypassed with a forged header.
+      SIGNAGE_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      # Uploaded media must outlive the container.
+      - uploads:/var/www/signage/backend/public/uploads
+      # Optional: drop a logo.svg / page-background.png in ./brand to use a
+      # theme that references them.
+      - ./brand:/var/www/signage/backend/public/assets/brand:ro
+
+volumes:
+  db-data:
+  uploads:

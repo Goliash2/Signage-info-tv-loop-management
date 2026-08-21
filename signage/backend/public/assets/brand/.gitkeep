@@ -1,0 +1,9 @@
+Organisation logos and background textures belong here.
+
+Everything in this directory except this file is git-ignored: these assets are
+usually owned by an organisation and should not be redistributed with the
+source. See ../themes/README.md.
+
+Expected names (both optional):
+  logo.svg             referenced by the 'brand_logo' config option
+  page-background.png  referenced by a theme's --page-bg-image

@@ -1,0 +1,14 @@
+.git
+.gitignore
+.gitattributes
+**/node_modules
+signage/frontend/dist
+signage/backend/public/uploads/*
+!signage/backend/public/uploads/.htaccess
+signage/backend/public/tv
+signage/backend/conf/conf.local.php
+signage/backend/public/assets/brand/*
+!signage/backend/public/assets/brand/.gitkeep
+.env
+*.log
+*.md

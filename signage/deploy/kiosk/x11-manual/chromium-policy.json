@@ -1,0 +1,32 @@
+{
+  "_comment": [
+    "Chromium managed policy for the kiosk machine.",
+    "Install as /etc/chromium/policies/managed/signage.json",
+    "(Google Chrome: /etc/opt/chrome/policies/managed/signage.json), then",
+    "restart the browser. Verify at chrome://policy.",
+    "",
+    "Command-line flags can be lost when the unit is edited or the browser is",
+    "started by hand; a managed policy cannot be overridden from the UI, which",
+    "is what you want on an unattended panel."
+  ],
+
+  "TranslateEnabled": false,
+
+  "BrowserSignin": 0,
+  "SyncDisabled": true,
+  "PasswordManagerEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+
+  "DefaultNotificationsSetting": 2,
+  "DefaultGeolocationSetting": 2,
+  "DefaultPopupsSetting": 2,
+
+  "MetricsReportingEnabled": false,
+  "PromotionalTabsEnabled": false,
+  "WelcomePageOnOSUpgradeEnabled": false,
+  "DefaultBrowserSettingEnabled": false,
+
+  "URLBlocklist": ["*"],
+  "URLAllowlist": ["https://signage.example.org"]
+}

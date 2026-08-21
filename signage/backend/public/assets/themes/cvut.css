@@ -1,0 +1,39 @@
+/* Theme: Czech Technical University in Prague (CVUT).
+ *
+ * Enable with  'theme' => 'cvut'  in the app section of conf.local.php.
+ *
+ * The palette follows the CVUT web portals (usermap.cvut.cz): blue #0065BD,
+ * body text #333.
+ *
+ * IMAGE ASSETS ARE NOT PART OF THIS REPOSITORY. The university logo and the
+ * tiled page background are CVUT property and are deliberately not
+ * redistributed here. To use them, drop the two files into
+ * backend/public/assets/brand/ on your own installation:
+ *
+ *     brand/logo.svg             -> also set 'brand_logo' in the config
+ *     brand/page-background.png  -> picked up by the rule below
+ *
+ * Both are optional. Without them the theme still renders correctly: the
+ * header falls back to a text wordmark and the page to a flat colour.
+ */
+
+:root {
+    --brand: #0065bd;
+    --brand-dark: #00539c;
+    --brand-light: #e8f1fa;
+
+    --page-bg: #f2f2f2;
+    /* image-set() degrades to the flat --page-bg if the file is absent */
+    --page-bg-image: url("/assets/brand/page-background.png");
+
+    --text: #333;
+}
+
+body {
+    background-repeat: repeat;
+    font-family: "Helvetica Neue", Verdana, Arial, Helvetica, sans-serif;
+}
+
+input:focus, select:focus {
+    box-shadow: 0 0 0 3px rgba(0, 101, 189, .12);
+}

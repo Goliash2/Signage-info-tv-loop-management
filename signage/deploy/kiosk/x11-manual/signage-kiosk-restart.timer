@@ -1,0 +1,16 @@
+# Optional nightly restart of the browser process.
+# The player page already reloads itself (see RELOAD_AT_HOUR in Kiosk.vue);
+# this is the belt-and-braces version that also clears the renderer process.
+#
+# Install alongside signage-kiosk-restart.service and enable with:
+#   sudo systemctl enable --now signage-kiosk-restart.timer
+
+[Unit]
+Description=Nightly restart of the signage kiosk browser
+
+[Timer]
+OnCalendar=*-*-* 04:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

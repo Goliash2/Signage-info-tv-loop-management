@@ -1,0 +1,43 @@
+# Hides the X pointer on the kiosk panel.
+#
+# Install to /etc/systemd/system/signage-cursor.service:
+#   sudo apt install unclutter-xfixes     # preferred, see below
+#   sudo systemctl enable --now signage-cursor
+#
+# Why this is a service of its own rather than an ExecStartPre of the kiosk
+# unit: ExecStartPre waits for the command to exit, and this one never does.
+# unclutter-xfixes runs in the foreground, so as an ExecStartPre it would block
+# the browser from ever starting.
+#
+# Why it is needed at all, given the page sets cursor: none - a CSS cursor is
+# only resolved when the pointer moves and a hit-test runs. A pointer that has
+# not been touched since X started keeps the arrow it had before the page
+# loaded, sitting in the middle of the panel. Nothing the page can do reaches
+# that; it has to be hidden at the X level.
+#
+# unclutter-xfixes uses the XFixes extension to hide the cursor outright.
+# The older "unclutter" package instead waits for an idle timeout and covers
+# the pointer with a tiny window; it works, but forks itself into the
+# background, so if you use it, add Type=forking below.
+
+[Unit]
+Description=Hide X cursor on the signage panel
+After=graphical.target
+Before=signage-kiosk.service
+PartOf=graphical.target
+
+[Service]
+Type=simple
+User=kiosk
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/kiosk/.Xauthority
+
+# --idle 0 hides immediately instead of after a delay.
+# --hide-on-touch also hides it again after a touchscreen tap.
+ExecStart=/usr/bin/unclutter --idle 0 --hide-on-touch
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target
