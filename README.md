@@ -40,13 +40,23 @@ box.
 - **Themeable and translatable** — ships neutral and in English; a theme is
   one small CSS file, a language one PHP file
 
+## Repository layout
+
+```
+signage/backend/     PHP application: API, admin, database scripts
+signage/frontend/    Vue player, built into dist/ and served at /tv/
+signage/deploy/      Web-server templates and the kiosk installer
+Dockerfile           Everything above, built into one image
+docker-compose.yml   That image plus MariaDB
+```
+
 ## Requirements
 
 | | |
 |---|---|
 | Server | PHP 8.0+ (`pdo_mysql`, `fileinfo`, `mbstring`; `ldap` if used), MySQL 5.7+ / MariaDB 10.3+ |
 | Build | Node 18+ (player only, not needed at runtime) |
-| Kiosk | Debian 12/13 minimal — see [deploy/kiosk/](deploy/kiosk/) |
+| Kiosk | Debian 12/13 minimal — see [deploy/kiosk/](signage/deploy/kiosk/) |
 
 ## Quick start with Docker
 
@@ -56,13 +66,20 @@ docker compose up -d
 docker compose exec app php backend/db/manage-user.php create <username>
 ```
 
+(Run from the repository root. The path in the last command is inside the
+container, where the application lives at `/var/www/signage`.)
+
 Player at `http://localhost:8080/tv/`, admin at `http://localhost:8080/admin/`.
 The schema is imported on first start; the account is not created for you,
 because this project ships no default password.
 
 ## Quick start without Docker
 
+Everything below is run from `signage/`, which is where the application lives:
+
 ```bash
+cd signage
+
 # 1. Database
 mysql -u root -p -e "CREATE DATABASE signage CHARACTER SET utf8mb4"
 mysql -u signage -p signage < backend/db/schema.sql
@@ -87,7 +104,7 @@ The schema creates one screen to start with; add more in the admin under
 
 Point the web server's document root at **`backend/public`** — `conf/`, `lib/`
 and `db/` sit outside it deliberately. Templates for both Apache and nginx are
-in [deploy/](deploy/).
+in [deploy/](signage/deploy/).
 
 There is no default account and no default password.
 
@@ -95,12 +112,12 @@ There is no default account and no default password.
 
 | | |
 |---|---|
-| [backend/README-backend.md](backend/README-backend.md) | Configuration, authentication, API, uploads |
-| [frontend/README-frontend.md](frontend/README-frontend.md) | Player behaviour, offline cache, kiosk notes |
-| [deploy/README.md](deploy/README.md) | Server deployment, upgrades, verification |
-| [deploy/kiosk/README.md](deploy/kiosk/README.md) | Bare Debian to a running screen |
-| [backend/public/assets/themes/README.md](backend/public/assets/themes/README.md) | Theming and branding |
-| [backend/conf/examples/](backend/conf/examples/) | Ready-made configurations |
+| [backend/README-backend.md](signage/backend/README-backend.md) | Configuration, authentication, API, uploads |
+| [frontend/README-frontend.md](signage/frontend/README-frontend.md) | Player behaviour, offline cache, kiosk notes |
+| [deploy/README.md](signage/deploy/README.md) | Server deployment, upgrades, verification |
+| [deploy/kiosk/README.md](signage/deploy/kiosk/README.md) | Bare Debian to a running screen |
+| [backend/public/assets/themes/README.md](signage/backend/public/assets/themes/README.md) | Theming and branding |
+| [backend/conf/examples/](signage/backend/conf/examples/) | Ready-made configurations |
 
 ## Language
 
@@ -118,4 +135,4 @@ gaps are visible rather than blank.
 
 ## Licence
 
-MIT — see [LICENSE](../LICENSE).
+MIT — see [LICENSE](LICENSE).
