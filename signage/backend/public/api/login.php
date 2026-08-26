@@ -49,11 +49,16 @@ $user = $stmt->fetch();
 // the response and timing are the same either way.
 $loginMethod = $user['login_method'] ?? 'local';
 $authenticated = false;
+$ldapError = null;
 
 if ($user) {
     if ($loginMethod === 'ldap') {
         require_once __DIR__ . '/../../lib/ldap.php';
-        $authenticated = ldapAuthenticate($username, $password);
+        $authResult = ldapAuthenticateDetailed($username, $password);
+        $authenticated = $authResult['ok'];
+        if (!$authenticated && !empty($authResult['server_error'])) {
+            $ldapError = $authResult;
+        }
     } else {
         $authenticated = !empty($user['password']) && password_verify($password, $user['password']);
     }
@@ -102,7 +107,16 @@ if ($authenticated) {
         'redirect' => $mustChange ? '/admin/change-password.php' : '/admin/dashboard.php',
     ]);
 } else {
-    // Failed login
+    // If LDAP server was unreachable or failed with server error
+    if ($ldapError !== null) {
+        logLoginAttempt($username, false, 'ldap_server_error');
+        jsonResponse([
+            'error' => t('err.ldap_server_unreachable'),
+            'is_ldap_error' => true,
+        ], 503);
+    }
+
+    // Failed login (wrong credentials or unknown user)
     logLoginAttempt($username, false, 'invalid_credentials');
 
     // Get remaining attempts before lockout

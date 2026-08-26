@@ -73,23 +73,30 @@ function ldapBuildDn($username, $template) {
 }
 
 /**
- * Verify a username and password against the configured directory.
+ * Verify a username and password against the configured directory with detailed status.
  *
- * @return bool True only on a successful authenticated bind.
+ * @param string $username
+ * @param string $password
+ * @return array{ok:bool, reason:string|null, server_error:bool, ldap_error?:string}
  */
-function ldapAuthenticate($username, $password) {
+function ldapAuthenticateDetailed($username, $password) {
     // An empty password must never reach ldap_bind(): see the note at the top.
     if (!is_string($password) || $password === '') {
-        return false;
+        return ['ok' => false, 'reason' => 'empty_password', 'server_error' => false];
     }
     if (!is_string($username) || trim($username) === '') {
-        return false;
+        return ['ok' => false, 'reason' => 'empty_username', 'server_error' => false];
     }
 
     $availability = ldapAvailable();
     if (!$availability['ok']) {
         error_log('LDAP authentication attempted but unavailable: ' . $availability['reason']);
-        return false;
+        return [
+            'ok' => false,
+            'reason' => 'ldap_unavailable',
+            'server_error' => true,
+            'ldap_error' => $availability['reason'],
+        ];
     }
 
     $config = getAppConfig();
@@ -103,7 +110,12 @@ function ldapAuthenticate($username, $password) {
     $connection = @ldap_connect($config['ldap_host'], (int)$config['ldap_port']);
     if ($connection === false) {
         error_log('LDAP: could not create a connection to ' . $config['ldap_host']);
-        return false;
+        return [
+            'ok' => false,
+            'reason' => 'connection_failed',
+            'server_error' => true,
+            'ldap_error' => 'Connection failed to ' . $config['ldap_host'],
+        ];
     }
 
     ldap_set_option($connection, LDAP_OPT_PROTOCOL_VERSION, 3);
@@ -119,11 +131,33 @@ function ldapAuthenticate($username, $password) {
         // 49 is "invalid credentials" - an ordinary failed login. Anything else
         // points at a configuration or connectivity problem worth recording.
         if ($errno !== 49) {
-            error_log('LDAP bind failed for ' . $dn . ': ' . ldap_error($connection) . ' (' . $errno . ')');
+            $errStr = ldap_error($connection);
+            error_log('LDAP bind failed for ' . $dn . ': ' . $errStr . ' (' . $errno . ')');
+            @ldap_unbind($connection);
+            return [
+                'ok' => false,
+                'reason' => 'server_error',
+                'server_error' => true,
+                'ldap_error' => $errStr . ' (' . $errno . ')',
+            ];
         }
     }
 
     @ldap_unbind($connection);
 
-    return (bool)$bound;
+    return [
+        'ok' => (bool)$bound,
+        'reason' => $bound ? null : 'invalid_credentials',
+        'server_error' => false,
+    ];
+}
+
+/**
+ * Verify a username and password against the configured directory.
+ *
+ * @return bool True only on a successful authenticated bind.
+ */
+function ldapAuthenticate($username, $password) {
+    $result = ldapAuthenticateDetailed($username, $password);
+    return $result['ok'];
 }

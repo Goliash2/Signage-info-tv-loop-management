@@ -248,6 +248,23 @@ tbody tr:hover { background: #fafcfe; }
 
 .btn--block { display: block; width: 100%; text-align: center; padding: 10px; font-size: 15px; }
 
+.btn__spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .75s linear infinite;
+    vertical-align: -2px;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
 .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* ---------- Forms ---------- */
