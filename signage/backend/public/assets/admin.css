@@ -202,6 +202,10 @@ td {
 }
 
 tbody tr:hover { background: #fafcfe; }
+tbody tr.row--inactive { background: #f7f8fa; }
+tbody tr.row--inactive:hover { background: #eff1f5; }
+tbody tr.row--inactive td { color: #666; }
+tbody tr.row--inactive .preview { opacity: .7; }
 
 .table-wrap { overflow-x: auto; }
 
@@ -340,7 +344,8 @@ input:focus, select:focus {
 }
 
 .pill--ok { background: var(--ok-bg); border-color: var(--ok-border); color: #1b5e20; }
-.pill--warn { background: var(--warning-bg); border-color: var(--warning-border); color: #7a5b00; }
+.pill--warn { background: #fff3e0; border-color: #ffe0b2; color: #b44a00; }
+.pill--info { background: #e3f2fd; border-color: #bbdefb; color: #1565c0; }
 .pill--off { background: #f5f5f5; color: #777; }
 
 .muted { color: var(--text-muted); font-size: 13px; }

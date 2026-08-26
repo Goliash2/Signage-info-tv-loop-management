@@ -103,8 +103,41 @@ foreach ($items as $i) {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($items as $item): ?>
-                        <tr>
+                        <?php
+                        $now = time();
+                        $dateFormat = t('dash.date_format');
+                        foreach ($items as $item):
+                            $isPublished = !empty($item['published']);
+                            $isUnlimited = !empty($item['unlimited']);
+                            $startTs     = !empty($item['start_at']) ? strtotime($item['start_at']) : null;
+                            $endTs       = !empty($item['end_at']) ? strtotime($item['end_at']) : null;
+
+                            $isCurrentlyProjecting = false;
+                            $scheduleBadge = '';
+
+                            if ($isUnlimited) {
+                                $isCurrentlyProjecting = $isPublished;
+                                $scheduleBadge = '<span class="pill">' . te('dash.unlimited') . '</span>';
+                            } elseif ($startTs !== null && $now < $startTs) {
+                                $isCurrentlyProjecting = false;
+                                $scheduleBadge = '<span class="pill pill--info">' . te('dash.from_date', date($dateFormat, $startTs)) . '</span>';
+                            } elseif ($endTs !== null && $now > $endTs) {
+                                $isCurrentlyProjecting = false;
+                                $scheduleBadge = '<span class="pill pill--warn">' . te('dash.until_date', date($dateFormat, $endTs)) . '</span>';
+                            } elseif ($endTs !== null && $now <= $endTs && ($startTs === null || $startTs <= $now)) {
+                                $isCurrentlyProjecting = $isPublished;
+                                $scheduleBadge = '<span class="pill pill--info">' . te('dash.until_date', date($dateFormat, $endTs)) . '</span>';
+                            } elseif ($startTs !== null && $startTs <= $now && $endTs === null) {
+                                $isCurrentlyProjecting = $isPublished;
+                                $scheduleBadge = '<span class="pill pill--info">' . te('dash.from_date', date($dateFormat, $startTs)) . '</span>';
+                            } else {
+                                $isCurrentlyProjecting = $isPublished;
+                                $scheduleBadge = '<span class="pill">' . te('dash.unlimited') . '</span>';
+                            }
+
+                            $rowClass = (!$isPublished || !$isCurrentlyProjecting) ? ' class="row--inactive"' : '';
+                        ?>
+                        <tr<?= $rowClass ?>>
                             <td>
                                 <?php if ($item['type'] === 'image'): ?>
                                     <img src="/uploads/<?= htmlspecialchars($item['filename']) ?>" class="preview" alt="">
@@ -119,9 +152,7 @@ foreach ($items as $i) {
                                 <?= $item['published']
                                     ? '<span class="pill pill--ok">' . te('dash.published') . '</span>'
                                     : '<span class="pill pill--off">' . te('dash.draft') . '</span>' ?>
-                                <?php if ($item['unlimited']): ?>
-                                    <span class="pill"><?= te('dash.unlimited') ?></span>
-                                <?php endif; ?>
+                                <?= $scheduleBadge ?>
                             </td>
                             <td>
                                 <div class="btn-row">

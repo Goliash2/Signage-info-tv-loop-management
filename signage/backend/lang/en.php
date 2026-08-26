@@ -71,6 +71,9 @@ return [
         'dash.published'      => 'Published',
         'dash.draft'          => 'Draft',
         'dash.unlimited'      => 'no time limit',
+        'dash.from_date'      => 'from {0}',
+        'dash.until_date'     => 'until {0}',
+        'dash.date_format'    => 'Y-m-d H:i',
         'dash.confirm_delete' => 'Really delete "{0}"?
 
 The file will be removed from disk as well.',

@@ -79,6 +79,9 @@ return [
         'dash.published'      => 'Publikováno',
         'dash.draft'          => 'Koncept',
         'dash.unlimited'      => 'bez omezení',
+        'dash.from_date'      => 'od {0}',
+        'dash.until_date'     => 'do {0}',
+        'dash.date_format'    => 'j.n.Y H:i',
         'dash.confirm_delete' => 'Opravdu smazat položku „{0}“?
 
 Soubor bude odstraněn i z disku.',
